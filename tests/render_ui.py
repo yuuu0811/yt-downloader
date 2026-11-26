@@ -12,11 +12,13 @@ import sys
 from pathlib import Path
 from unittest import mock
 
-from PySide6.QtCore import QPoint, Qt
-from PySide6.QtGui import QColor, QPainter, QPixmap, QPolygon, QRegion
+from PySide6.QtCore import QPoint, QSize, Qt
+from PySide6.QtGui import QColor, QImageReader, QPainter, QPixmap, QPolygon, QRegion
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
 
 from ytdownloader.app import create_app, create_window
+from ytdownloader.core import paths
 from ytdownloader.core import settings as settings_store
 from ytdownloader.core.formats import parse_info
 from ytdownloader.core.settings import Settings
@@ -27,6 +29,8 @@ from ytdownloader.ui.toggle import ThemeToggle
 
 FIXTURE = Path(__file__).parent / "fixtures" / "info_4k.json"
 URL = "https://www.youtube.com/watch?v=C5wo01koSfc"
+# Wide enough for two columns, and exactly as tall as the single-column README pictures.
+README_WIDE_SIZE = QSize(1080, 673)
 
 
 def fake_thumbnail() -> QPixmap:
@@ -185,6 +189,38 @@ def main(out_dir: str) -> None:
             window._on_download_done(DownloadResult("error", error_code="forbidden", error_text="HTTP Error 403"))
             grab(window, out / f"{18 + index * 2}_advice_download_{lang}_narrow.png")
             window.close()
+
+        # 31-32. The README pictures of the two-column layout. They show the same states as
+        # 04 and 02 and are rendered at the same height, so each pair sits side by side.
+        for name, lang, active_theme, done in (("31_readme_wide_dark_en_done", "en", "dark", True),
+                                               ("32_readme_wide_light_zh_downloading", "zh_TW", "light", False)):
+            window = build(app, lang, active_theme)
+            window.url_edit.setText(URL)
+            window._fetch_timer.stop()
+            window._info_url = URL
+            window._on_info_ok(URL, info)
+            window.thumb.setPixmap(fake_thumbnail())
+            window._core_version = "2026.11.23"
+            window._render_footer()
+            if done:
+                window._on_download_done(
+                    DownloadResult("ok", filepath=r"D:\Downloads\YouTube\4K 空拍台灣百岳 Drone footage.mp4"))
+            else:
+                window._download = object()                # pretend a download is running
+                window._refresh_enabled()
+                window._on_progress(ProgressState("downloading", 0.42, 1, 2, 3.4 * 1024 * 1024, 37))
+            window.resize(README_WIDE_SIZE)
+            QTest.qWait(400)                               # let the clear button finish fading in
+            grab(window, out / f"{name}.png")
+            window._download = None
+            window.close()
+
+    # 30. The app icon as a PNG, for the top of the README (GitHub does not show .ico files)
+    reader = QImageReader(str(paths.icon_path()))
+    largest = max(range(reader.imageCount()), key=lambda i: (reader.jumpToImage(i), reader.size().width())[1])
+    reader.jumpToImage(largest)
+    reader.read().save(str(out / "30_readme_icon.png"))
+    print("wrote", "30_readme_icon.png", f"{reader.size().width()}x{reader.size().height()}")
 
     # 8. The toggle on its own, enlarged, at several points of the slide
     set_language("en")

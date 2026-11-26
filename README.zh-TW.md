@@ -1,10 +1,21 @@
-# YT Downloader
+<p align="center">
+  <img src="docs/icon.png" width="112" alt="YT Downloader 圖示">
+</p>
 
-一個 Windows 小工具：把 YouTube 影片下載成 MP4，或只下載音訊（MP3、M4A、Opus）。貼上網址、選格式與品質，就能下載。
+<h1 align="center">YT Downloader</h1>
 
-[English](README.md)
+<p align="center">
+  一個 Windows 小工具：把 YouTube 影片下載成 MP4，或只下載音訊（MP3、M4A、Opus）。貼上網址、選格式與品質，就能下載。
+</p>
 
-![淺色主題下載中的主視窗](docs/screenshot-zh.png)
+<p align="center">
+  <a href="README.md">English</a> | <b>繁體中文</b>
+</p>
+
+<p align="center">
+  <img src="docs/screenshot-zh.png" width="36.5%" alt="一般大小的主視窗，所有內容排成一欄">
+  <img src="docs/screenshot-zh-wide.png" width="61.5%" alt="放寬後的主視窗，左邊是大預覽圖，右邊是選項">
+</p>
 
 ## 功能
 

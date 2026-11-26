@@ -1,10 +1,21 @@
-# YT Downloader
+<p align="center">
+  <img src="docs/icon.png" width="112" alt="YT Downloader icon">
+</p>
 
-A small Windows app that downloads a YouTube video as MP4, or just its audio as MP3, M4A or Opus. Paste a link, pick a format and quality, and download.
+<h1 align="center">YT Downloader</h1>
 
-[繁體中文說明](README.zh-TW.md)
+<p align="center">
+  A small Windows app that downloads a YouTube video as MP4, or just its audio as MP3, M4A or Opus. Paste a link, pick a format and quality, and download.
+</p>
 
-![The main window in the dark theme](docs/screenshot-en.png)
+<p align="center">
+  <b>English</b> | <a href="README.zh-TW.md">繁體中文</a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshot-en.png" width="36.5%" alt="The main window at its normal size, with everything in one column">
+  <img src="docs/screenshot-en-wide.png" width="61.5%" alt="The main window widened, with a large preview on the left and the options on the right">
+</p>
 
 ## What it does
 
