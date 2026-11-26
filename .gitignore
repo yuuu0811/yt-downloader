@@ -1,0 +1,30 @@
+# Third-party executables (fetched by scripts/fetch_binaries.ps1, never committed)
+/bin/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Build output
+/build/
+/dist/
+*.spec.bak
+
+# Local test output and downloaded media
+/_out/
+*.part
+*.ytdl
+*.mp4
+*.mp3
+*.m4a
+*.opus
+*.webm
+*.mkv
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
