@@ -12,4 +12,5 @@ First version. Source only; no packaged download yet.
 - Light and dark themes; Traditional Chinese and English.
 - One column in a small window, two in a wide one.
 - yt-dlp kept as a separate file that the app can update; a check for a newer one at start-up, and a recommendation to update when a lookup or download fails with an outdated one.
+- A check at start-up for a newer release of the app itself. It only tells you and links to the release page.
 - Scripts to fetch pinned, hash-checked tools and to build a portable folder that tests itself.

@@ -90,6 +90,10 @@ class WindowTests(unittest.TestCase):
         patcher = mock.patch.object(main_window, "CoreUpdateCheckWorker")
         self.check_cls = patcher.start()
         self.addCleanup(patcher.stop)
+        # Likewise the look-up for a newer release of this app.
+        patcher = mock.patch.object(main_window, "AppUpdateWorker")
+        self.app_check_cls = patcher.start()
+        self.addCleanup(patcher.stop)
         self.window = create_window(self.app, Settings(output_dir=r"D:\out", theme="light", language="zh_TW"))
         self.window.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
         self.window.show()
@@ -297,6 +301,21 @@ class WindowTests(unittest.TestCase):
             w.start_background_checks()
             self.check_cls.assert_called_once()
             self.check_cls.return_value.checked.connect.assert_called_once_with(w._on_startup_core_check)
+
+    def test_app_update_check_needs_a_repository_and_can_be_muted(self):
+        w = self.window
+        with mock.patch.object(main_window, "CoreVersionWorker"):
+            with mock.patch.object(main_window, "APP_REPO", ""):
+                w.start_background_checks()
+            self.app_check_cls.assert_not_called()
+            with mock.patch.object(main_window, "APP_REPO", "owner/name"):
+                w.settings.check_app_update = False
+                w.start_background_checks()
+                self.app_check_cls.assert_not_called()
+                w.settings.check_app_update = True
+                w.start_background_checks()
+            self.app_check_cls.assert_called_once_with(main_window.__version__, "owner/name", w)
+            self.app_check_cls.return_value.found.connect.assert_called_once_with(w._on_app_update)
 
     def test_check_worker_reports_whenever_the_answer_is_known(self):
         from ytdownloader.core import updater
