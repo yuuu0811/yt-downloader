@@ -1,0 +1,15 @@
+# Changelog
+
+Notable changes to this project, newest first. Versions follow `MAJOR.MINOR.PATCH`.
+
+## 0.1.0
+
+First version. Source only; no packaged download yet.
+
+- Download a single YouTube video as MP4, or its audio as MP3, M4A or Opus.
+- Quality list taken from the formats the video really offers, with a "most compatible" (H.264) and a "best quality" mode.
+- Progress, speed, time left and cancel.
+- Light and dark themes; Traditional Chinese and English.
+- One column in a small window, two in a wide one.
+- yt-dlp kept as a separate file that the app can update; a check for a newer one at start-up, and a recommendation to update when a lookup or download fails with an outdated one.
+- Scripts to fetch pinned, hash-checked tools and to build a portable folder that tests itself.
