@@ -29,7 +29,9 @@ from ytdownloader.ui.toggle import ThemeToggle
 
 FIXTURE = Path(__file__).parent / "fixtures" / "info_4k.json"
 URL = "https://www.youtube.com/watch?v=C5wo01koSfc"
-# Wide enough for two columns, and exactly as tall as the single-column README pictures.
+# The two README pictures of a language sit side by side, so they must be equally tall.
+# The wide one is just past the width where the window switches to two columns.
+README_NARROW_SIZE = QSize(640, 673)
 README_WIDE_SIZE = QSize(1080, 673)
 
 
@@ -190,11 +192,11 @@ def main(out_dir: str) -> None:
             grab(window, out / f"{18 + index * 2}_advice_download_{lang}_narrow.png")
             window.close()
 
-        # 31-32. The README pictures of the two-column layout. They show the same states as
-        # 04 and 02 and are rendered at the same height, so each pair sits side by side.
-        for name, lang, active_theme, done in (("31_readme_wide_dark_en_done", "en", "dark", True),
-                                               ("32_readme_wide_light_zh_downloading", "zh_TW", "light", False)):
-            window = build(app, lang, active_theme)
+        # 31-34. The README pictures: the same finished download in the dark theme, once per
+        # language, in one column and then in two. Each pair has the same height so the two
+        # sit side by side.
+        for number, lang in ((31, "en"), (33, "zh_TW")):
+            window = build(app, lang, "dark")
             window.url_edit.setText(URL)
             window._fetch_timer.stop()
             window._info_url = URL
@@ -202,17 +204,13 @@ def main(out_dir: str) -> None:
             window.thumb.setPixmap(fake_thumbnail())
             window._core_version = "2026.11.23"
             window._render_footer()
-            if done:
-                window._on_download_done(
-                    DownloadResult("ok", filepath=r"D:\Downloads\YouTube\4K 空拍台灣百岳 Drone footage.mp4"))
-            else:
-                window._download = object()                # pretend a download is running
-                window._refresh_enabled()
-                window._on_progress(ProgressState("downloading", 0.42, 1, 2, 3.4 * 1024 * 1024, 37))
-            window.resize(README_WIDE_SIZE)
+            window._on_download_done(
+                DownloadResult("ok", filepath=r"D:\Downloads\YouTube\4K 空拍台灣百岳 Drone footage.mp4"))
             QTest.qWait(400)                               # let the clear button finish fading in
-            grab(window, out / f"{name}.png")
-            window._download = None
+            window.resize(README_NARROW_SIZE)              # the window may have grown while it settled
+            grab(window, out / f"{number}_readme_dark_{lang}.png")
+            window.resize(README_WIDE_SIZE)
+            grab(window, out / f"{number + 1}_readme_dark_{lang}_wide.png")
             window.close()
 
     # 30. The app icon as a PNG, for the top of the README (GitHub does not show .ico files)
