@@ -20,7 +20,7 @@
 ## What it does
 
 - Paste a video link and the title, picture and length appear on their own.
-- Video as MP4, in the resolutions that video really offers. "Most compatible" keeps to H.264; "Best quality" takes the highest resolution available.
+- Video as MP4, at a resolution you pick from the ones that video really offers. The codec setting decides how high that list goes: "Most compatible" keeps to H.264, which plays almost everywhere but usually stops at 1080p; "Best quality" allows any codec, so higher resolutions become available, though some older devices cannot play them.
 - Audio as MP3 at a bitrate you choose, or the original M4A or Opus without re-encoding.
 - Progress, speed and time left, with a cancel button that leaves no partial files behind.
 - Light and dark themes, in Traditional Chinese or English.
