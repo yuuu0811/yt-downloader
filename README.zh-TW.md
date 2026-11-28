@@ -26,17 +26,18 @@
 - 深色與淺色主題，介面有繁體中文與英文。
 - 下載核心（yt-dlp）可以在程式內更新，YouTube 改版時不必等本程式出新版。
 
-## 目前狀態
+## 下載
 
-版本 0.1.0。目前還沒有可直接下載的成品，請依下方說明從原始碼執行，或自行打包成可攜資料夾。等內附工具的授權聲明補齊後，會再提供打包好的版本。
+到 [Releases 頁面](https://github.com/yuuu0811/yt-downloader/releases/latest) 下載 `YTDownloader-v0.1.0-win64.zip`（約 165 MB），解壓縮後執行 `YTDownloader.exe` 即可，不需要安裝任何東西。需要 Windows 10 以上、64 位元。
 
-## 需求
+- 請把資料夾放在可寫入的位置（不要放 `Program Files`），因為更新下載核心時會替換資料夾裡的檔案。
+- 程式沒有數位簽章。第一次執行時 Windows 可能會顯示「Windows 已保護您的電腦」，請按「其他資訊」，再按「仍要執行」。
 
-- Windows 10 以上，64 位元
-- Python 3.13
-- 約 400 MB 的磁碟空間（放下載來的工具）
+下載的檔案內含 yt-dlp、Deno 與 FFmpeg。本軟體使用了 [FFmpeg](https://ffmpeg.org) 的程式碼，採 [LGPL 第 3 版](https://www.gnu.org/licenses/lgpl-3.0.html)或更新版本授權，其原始碼可在同一個發行頁面下載。內含的所有元件、各自的授權與原始碼位置，列在 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)（英文）。
 
 ## 從原始碼執行
+
+需要 Windows 10 以上（64 位元）、Python 3.13，以及約 400 MB 的磁碟空間（放下載來的工具）。
 
 在 PowerShell 中，於專案資料夾執行：
 
@@ -55,9 +56,11 @@ powershell -ExecutionPolicy Bypass -File scripts\fetch_binaries.ps1
 powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -SelfTest
 ```
 
-成品在 `dist\YTDownloader\`。把整個資料夾複製到任何磁碟、任何位置，執行 `YTDownloader.exe` 即可，不依賴電腦上安裝的其他東西。請放在可寫入的位置（不要放 `Program Files`），因為更新下載核心時會替換資料夾裡的檔案。
+成品在 `dist\YTDownloader\`，和發行的 zip 裡是同一個資料夾。把整個資料夾複製到任何磁碟、任何位置，執行 `YTDownloader.exe` 即可，不依賴電腦上安裝的其他東西。
 
-`-SelfTest` 會讓打包好的程式實際下載一支測試短片與一個 MP3 來確認成品可用，所以需要網路。
+`-SelfTest` 會讓打包好的程式實際下載一支測試短片與一個 MP3 來確認成品可用，所以需要網路。加上 `-Zip` 會另外產出 zip。
+
+打包時會把授權文件與 `THIRD_PARTY_NOTICES.md` 一起放進資料夾。如果聲明檔裡寫的版本和實際要打包的版本不一致，打包會中止；所以更動 `fetch_binaries.ps1` 或 `requirements.txt` 裡的版本時，要一併更新聲明檔。
 
 ## 測試
 
@@ -82,17 +85,19 @@ YouTube 經常改版，上個月還能用的下載工具可能突然失效。本
 - 只支援單一影片，不支援播放清單、直播，以及需要登入才能看的影片。
 - YouTube 的 H.264 通常只到 1080p，更高解析度是 VP9 或 AV1，部分舊裝置無法播放。
 - YouTube 的音訊來源約 128–160 kbps，MP3 選更高的位元率不會提升音質。
-- 程式沒有數位簽章，第一次執行打包版時 Windows 可能會跳出警告。
+- 程式沒有數位簽章，第一次執行時 Windows 可能會跳出警告。
 
 ## 使用的第三方工具
 
-本程式會呼叫下列工具，由 `fetch_binaries.ps1` 下載，各有自己的授權：
+本程式會呼叫下列工具，各有自己的授權。發行的 zip 已內含這些工具；從原始碼執行時，由 `fetch_binaries.ps1` 下載：
 
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp)：實際負責下載
 - [Deno](https://github.com/denoland/deno)：yt-dlp 處理 YouTube 時需要的 JavaScript 執行環境
 - [FFmpeg](https://ffmpeg.org)：採用 [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) 的 LGPL 建置，用來合併影音與轉 MP3
 
-介面以 [PySide6](https://doc.qt.io/qtforpython-6/)（Qt for Python）製作，以 [PyInstaller](https://pyinstaller.org) 打包。
+介面以 [PySide6](https://doc.qt.io/qtforpython-6/)（Qt for Python，採 LGPL 第 3 版使用）製作，以 [PyInstaller](https://pyinstaller.org) 打包。
+
+各元件的版本、授權與原始碼位置見 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)（英文），授權全文放在 [`licenses`](licenses) 資料夾。
 
 ## 請負責任地使用
 
@@ -100,4 +105,4 @@ YouTube 經常改版，上個月還能用的下載工具可能突然失效。本
 
 ## 授權
 
-本儲存庫的程式碼以 [MIT 授權](LICENSE) 釋出。上面列出的第三方工具是各自獨立的作品，適用它們自己的授權。
+本儲存庫的程式碼以 [MIT 授權](LICENSE) 釋出。上面列出的第三方工具是各自獨立的作品，適用它們自己的授權，詳見 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

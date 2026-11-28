@@ -3,7 +3,11 @@
     Builds the portable app folder with PyInstaller and adds the third-party tools.
 
 .DESCRIPTION
-    Result: dist\YTDownloader\  (YTDownloader.exe, _internal\, bin\)
+    Result: dist\YTDownloader\  (YTDownloader.exe, _internal\, bin\, licenses\,
+            LICENSE.txt, THIRD_PARTY_NOTICES.md)
+
+    The build stops if THIRD_PARTY_NOTICES.md does not name the exact versions
+    being bundled, or if any licence file is missing from the result.
 
     -OutputDir  also copies the finished folder's contents there. Existing files
                 with the same names are overwritten; nothing else is deleted.
@@ -40,6 +44,36 @@ Write-Host "Building YT Downloader $version"
 New-Item -ItemType Directory -Force $work | Out-Null
 if (-not (Test-Path (Join-Path $root 'packaging\YTDownloader.ico'))) { throw 'packaging\YTDownloader.ico is missing.' }
 
+# What is about to be bundled, as each part reports it. The notices file that ships with the
+# app names these versions, so a build with anything else must not go out under the old notices.
+$toolVersion = {
+    param([string]$exe, [string[]]$exeArgs, [string]$pattern)
+    $line = (& (Join-Path $bin $exe) @exeArgs 2>$null | Select-Object -First 1)
+    if ($line -notmatch $pattern) { throw "Could not read the version of $exe from: $line" }
+    $Matches[1]
+}
+$pyVersions = (& $python -c "import platform, PySide6, PyInstaller; print(platform.python_version(), PySide6.__version__, PyInstaller.__version__)").Trim() -split ' '
+$bundled = [ordered]@{
+    "YT Downloader $version"                  = 'this app'
+    "yt-dlp $(& $toolVersion 'yt-dlp.exe' @('--version') '^(\S+)$')" = 'bin\yt-dlp.exe'
+    "Deno $(& $toolVersion 'deno.exe' @('--version') '^deno (\S+)')"  = 'bin\deno.exe'
+    "ffmpeg version $(& $toolVersion 'ffmpeg.exe' @('-hide_banner', '-version') '^ffmpeg version (\S+)')" = 'bin\ffmpeg.exe'
+    "Python $($pyVersions[0])"                = 'the Python in .venv'
+    "PySide6-Essentials $($pyVersions[1])"    = 'the PySide6 in .venv'
+    "PyInstaller $($pyVersions[2])"           = 'the PyInstaller in .venv'
+}
+$noticesPath = Join-Path $root 'THIRD_PARTY_NOTICES.md'
+if (-not (Test-Path $noticesPath)) { throw 'THIRD_PARTY_NOTICES.md is missing.' }
+$notices = Get-Content $noticesPath -Raw -Encoding utf8
+$unlisted = $bundled.Keys | Where-Object { $notices.IndexOf($_, [StringComparison]::Ordinal) -lt 0 }
+if ($unlisted) {
+    throw ("THIRD_PARTY_NOTICES.md does not mention: {0}. Update the notices (and the texts in licenses\) to match what is being bundled." -f ($unlisted -join '; '))
+}
+
+# The version shown in Explorer's Properties > Details comes from the same number.
+& $python (Join-Path $root 'packaging\make_version_info.py') $version (Join-Path $work 'version_info.txt')
+if ($LASTEXITCODE -ne 0) { throw 'Could not write the version resource.' }
+
 & $python -m PyInstaller --noconfirm --clean --log-level WARN `
     --distpath $dist --workpath (Join-Path $work 'pyinstaller') `
     (Join-Path $root 'packaging\ytdownloader.spec')
@@ -50,15 +84,49 @@ $appBin = Join-Path $app 'bin'
 New-Item -ItemType Directory -Force $appBin | Out-Null
 Get-ChildItem $bin -File | Where-Object { $_.Extension -in '.exe', '.dll' } | Copy-Item -Destination $appBin -Force
 
-# Licence texts that came with the third-party tools travel with the app.
-$binLicenses = Join-Path $bin 'licenses'
-if (Test-Path $binLicenses) {
-    Copy-Item $binLicenses -Destination (Join-Path $app 'licenses') -Recurse -Force
+# Licence texts and the notices travel with the app. They come from three places:
+#   licenses\      texts kept in the repository (yt-dlp, Deno, FFmpeg, Qt)
+#   bin\licenses\  texts that came inside the downloaded tool archives
+#   the Python and PyInstaller that built this bundle, so the texts match what is inside it
+$appLicenses = Join-Path $app 'licenses'
+function Copy-Tree([string]$from, [string]$to) {
+    Get-ChildItem $from -Recurse -File | ForEach-Object {
+        $target = Join-Path $to $_.FullName.Substring($from.Length).TrimStart('\')
+        New-Item -ItemType Directory -Force (Split-Path -Parent $target) | Out-Null
+        Copy-Item $_.FullName -Destination $target -Force
+    }
 }
+Copy-Tree (Join-Path $root 'licenses') $appLicenses
+$binLicenses = Join-Path $bin 'licenses'
+if (Test-Path $binLicenses) { Copy-Tree $binLicenses $appLicenses }
 
-# Things a moved copy cannot work without.
+$fromBuilder = & $python -c "import sys, importlib.metadata as m; from pathlib import Path; d = m.distribution('pyinstaller'); print(Path(sys.base_prefix) / 'LICENSE.txt'); print([str(d.locate_file(f)) for f in d.files if f.name == 'COPYING.txt'][0])"
+if ($LASTEXITCODE -ne 0 -or $fromBuilder.Count -ne 2) { throw 'Could not locate the Python and PyInstaller licence files.' }
+foreach ($pair in @(@($fromBuilder[0], 'python\LICENSE.txt'), @($fromBuilder[1], 'pyinstaller\COPYING.txt'))) {
+    if (-not (Test-Path $pair[0])) { throw "Licence file not found: $($pair[0])" }
+    $target = Join-Path $appLicenses $pair[1]
+    New-Item -ItemType Directory -Force (Split-Path -Parent $target) | Out-Null
+    Copy-Item $pair[0] -Destination $target -Force
+}
+Copy-Item $noticesPath -Destination (Join-Path $app 'THIRD_PARTY_NOTICES.md') -Force
+Copy-Item (Join-Path $root 'LICENSE') -Destination (Join-Path $app 'LICENSE.txt') -Force
+
+# Things a moved copy cannot work without, and the licence files a published copy must carry.
 $required = @(
     'YTDownloader.exe',
+    'LICENSE.txt',
+    'THIRD_PARTY_NOTICES.md',
+    'licenses\yt-dlp\LICENSE',
+    'licenses\yt-dlp\THIRD_PARTY_LICENSES.txt',
+    'licenses\deno\LICENSE.md',
+    'licenses\ffmpeg\COPYING.LGPLv3',
+    'licenses\ffmpeg\COPYING.GPLv3',
+    'licenses\ffmpeg\LICENSE.md',
+    'licenses\ffmpeg\LICENSE.txt',
+    'licenses\qt\LGPL-3.0.txt',
+    'licenses\qt\GPL-3.0.txt',
+    'licenses\python\LICENSE.txt',
+    'licenses\pyinstaller\COPYING.txt',
     '_internal\ytdownloader\assets\chevron-light.svg',
     '_internal\ytdownloader\assets\chevron-dark.svg',
     '_internal\ytdownloader\assets\YTDownloader.ico',
@@ -94,6 +162,7 @@ if ($Zip) {
     & tar.exe -a -c -f $zipPath -C $dist 'YTDownloader'
     if ($LASTEXITCODE -ne 0) { throw 'Could not create the zip.' }
     Write-Host ("Zip   {0}  ({1:N0} MB)" -f $zipPath, ((Get-Item $zipPath).Length / 1MB))
+    Write-Host ("SHA-256  {0}" -f (Get-FileHash $zipPath -Algorithm SHA256).Hash.ToLower())
 }
 
 if ($OutputDir) {

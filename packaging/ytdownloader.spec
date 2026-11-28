@@ -8,6 +8,8 @@ from pathlib import Path
 
 ROOT = Path(SPECPATH).resolve().parent
 ICON = ROOT / "packaging" / "YTDownloader.ico"      # one file: the exe icon and, at run time, the window icon
+# Written by build.ps1 (packaging/make_version_info.py) just before PyInstaller runs.
+VERSION_INFO = ROOT / "build" / "version_info.txt"
 
 a = Analysis(
     [str(ROOT / "main.py")],
@@ -30,7 +32,8 @@ exe = EXE(
     name="YTDownloader",
     console=False,                       # windowed app: no console flashes up
     icon=str(ICON),
-    upx=False,                           # UPX-packed executables draw more antivirus false positives
+    version=str(VERSION_INFO) if VERSION_INFO.exists() else None,
+    upx=False,                          # UPX-packed executables draw more antivirus false positives
 )
 
 coll = COLLECT(exe, a.binaries, a.datas, name="YTDownloader", upx=False)

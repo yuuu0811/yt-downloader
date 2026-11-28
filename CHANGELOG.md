@@ -4,7 +4,9 @@ Notable changes to this project, newest first. Versions follow `MAJOR.MINOR.PATC
 
 ## 0.1.0
 
-First version. Source only; no packaged download yet.
+First version, with a packaged download: a zip that holds the app together with yt-dlp 2026.11.23, Deno 2.9.8 and FFmpeg n8.1.3. Unzip and run; nothing to install.
+
+- The download carries the licence texts of everything inside it and a `THIRD_PARTY_NOTICES.md` that says where each part came from. The FFmpeg source is attached to the release.
 
 - Download a single YouTube video as MP4, or its audio as MP3, M4A or Opus.
 - Quality list taken from the formats the video really offers, with a "most compatible" (H.264) and a "best quality" mode.

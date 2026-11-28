@@ -26,17 +26,18 @@
 - Light and dark themes, in Traditional Chinese or English.
 - The download engine (yt-dlp) can be updated from inside the app, so a change on YouTube's side does not mean waiting for a new version of this app.
 
-## Status
+## Download
 
-Version 0.1.0. There is no ready-made download yet. For now you run it from source or build the portable folder yourself, as described below. A packaged release will follow once the licence notices for the bundled tools are complete.
+Get `YTDownloader-v0.1.0-win64.zip` (about 165 MB) from the [Releases page](https://github.com/yuuu0811/yt-downloader/releases/latest), unzip it, and run `YTDownloader.exe`. Nothing has to be installed. It needs Windows 10 or later, 64-bit.
 
-## Requirements
+- Keep the folder somewhere you can write to (not `Program Files`), because updating the download engine replaces a file inside it.
+- The app is not code-signed. The first time you run it, Windows may show "Windows protected your PC"; choose "More info", then "Run anyway".
 
-- Windows 10 or later, 64-bit
-- Python 3.13
-- About 400 MB of disk space for the tools it fetches
+The download includes yt-dlp, Deno and FFmpeg. This software uses code of [FFmpeg](https://ffmpeg.org) licensed under the [LGPL version 3](https://www.gnu.org/licenses/lgpl-3.0.html) or later, and its source can be downloaded from the same release page. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists everything that is included, with its licence and where its source is.
 
 ## Run from source
+
+You need Windows 10 or later (64-bit), Python 3.13, and about 400 MB of disk space for the tools it fetches.
 
 In PowerShell, from the repository folder:
 
@@ -55,9 +56,11 @@ powershell -ExecutionPolicy Bypass -File scripts\fetch_binaries.ps1
 powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -SelfTest
 ```
 
-The result is `dist\YTDownloader\`. Copy that folder anywhere, on any drive, and run `YTDownloader.exe`. It does not rely on anything installed on the machine. Keep it somewhere writable (not `Program Files`), because updating the download engine replaces a file inside it.
+The result is `dist\YTDownloader\`, the same folder that the release zip holds. Copy it anywhere, on any drive, and run `YTDownloader.exe`. It does not rely on anything installed on the machine.
 
-`-SelfTest` makes the built app download a short test video and an MP3 to prove the build works, so it needs an internet connection.
+`-SelfTest` makes the built app download a short test video and an MP3 to prove the build works, so it needs an internet connection. Add `-Zip` to also write the zip.
+
+The build copies the licence texts and `THIRD_PARTY_NOTICES.md` into the folder. It stops if the notices do not name the exact versions being bundled, so change the notices whenever you change a version in `fetch_binaries.ps1` or `requirements.txt`.
 
 ## Tests
 
@@ -82,17 +85,19 @@ Only yt-dlp is updated this way. Deno and ffmpeg stay at the versions the app wa
 - Single videos only. Playlists, live streams and videos that need a sign-in are not supported.
 - H.264 on YouTube usually stops at 1080p. Higher resolutions use VP9 or AV1, which some older devices cannot play.
 - YouTube's audio is about 128–160 kbps, so a higher MP3 bitrate does not improve quality.
-- The app is not code-signed, so Windows may show a warning the first time you run a build.
+- The app is not code-signed, so Windows may show a warning the first time you run it.
 
 ## Third-party tools
 
-The app drives these tools; `fetch_binaries.ps1` downloads them, each under its own licence:
+The app drives these tools, each under its own licence. The release zip includes them; when you run from source, `fetch_binaries.ps1` downloads them:
 
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp), which does the downloading
 - [Deno](https://github.com/denoland/deno), a JavaScript runtime that yt-dlp needs for YouTube
 - [FFmpeg](https://ffmpeg.org), an LGPL build from [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds), for merging video with audio and for MP3
 
-The interface is built with [PySide6](https://doc.qt.io/qtforpython-6/) (Qt for Python) and packaged with [PyInstaller](https://pyinstaller.org).
+The interface is built with [PySide6](https://doc.qt.io/qtforpython-6/) (Qt for Python, used under the LGPL version 3) and packaged with [PyInstaller](https://pyinstaller.org).
+
+Versions, licences and source locations are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and the licence texts are in [`licenses`](licenses).
 
 ## Please use it responsibly
 
@@ -100,4 +105,4 @@ Download only what you have the right to download, and follow the terms of the s
 
 ## Licence
 
-The code in this repository is released under the [MIT License](LICENSE). The third-party tools listed above are separate works with their own licences.
+The code in this repository is released under the [MIT License](LICENSE). The third-party tools listed above are separate works with their own licences; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
